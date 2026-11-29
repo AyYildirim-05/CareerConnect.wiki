@@ -46,12 +46,39 @@ CareerConnect was developed over three iterative Agile sprints for **SOEN 341 �
 - Implemented initial PDF resume upload and browser PDF preview.
 
 ### Sprint 2 — Core Job Marketplace & First GenAI Capabilities *(Oct 1 – Oct 28, 2026)*
-- Completed Job Seeker profile management and PDF resume CRUD (**US-02**).
-- Built Automated PDF-to-JSON resume parsing with manual editing and JSON export (**US-21**).
-- Implemented Company profiles, multi-recruiter company joining, logo upload & cropping, and Recruiter Job Postings CRUD.
-- Delivered Job Search & multi-criteria filtering (**US-04**), Saved Jobs bookmarking, and In-App Direct Messaging (**US-07**).
-- Configured GitHub Actions CI pipeline (`.github/workflows/ci.yml`).
-- Delivered the first two GenAI modules: **AI Resume Feedback** and **AI Job Compatibility & Skill-Gap Analyzer** (with local fallback).
+
+#### Sprint Objectives
+- Implement end-to-end candidate profile customization and resume management.
+- Develop an intuitive job search interface featuring multi-criteria filtering and application tracking.
+- Establish direct communication between candidates and recruiters.
+
+#### Features & Functionality Implemented
+- User Profile and Resume Management
+- Job Search and Multi-Criteria Filtering
+- Job Application Submission & Tracking *(initiated)*
+- In-App Direct Messaging
+- GenAI Job Compatibility Match Score
+- Automated Application Deadline Alerts *(initiated)*
+- Candidate Profile Picture / Company Logo Upload, Cropping, and Display
+
+#### Team Innovation & Original Features
+- **Intelligent Resume Parsing & Feedback Pipeline:** Instead of treating uploaded resumes as static documents, the platform automatically parses PDF resumes into structured JSON data — drastically reducing storage needs while increasing interactivity with candidate profile data.
+- **Resilient GenAI Fallback Architecture:** To guarantee availability and an uninterrupted user experience when the external Gemini API is unreachable, the application implements a local fallback mock engine that provides an approximate compatibility score.
+
+#### Challenges & Resolutions
+- **Team:** Highly interdependent features caused workflow bottlenecks and delayed individual tasks, while concurrent development across shared files led to frequent Git merge conflicts. The team established clearer branch isolation, agreed on component interfaces earlier in the development cycle, and adopted structured peer reviews to resolve merge conflicts promptly before integration.
+- **Ahmet Yusuf Yildirim:** Figuring out how to parse PDF files into structured JSON format and connect the Gemini API to produce reliable outputs; resolved through iterative research using AI models and Stack Overflow.
+- **Darwinsh Saint-Jean:** Adapting to React and web development and determining where new files should be placed to integrate cleanly with the rest of the application; overcome with AI guidance and hands-on practice.
+- **Nassim Saidi:** Navigating an unfamiliar web stack at the start of the sprint; resolved through persistence, teammate collaboration, and AI assistance.
+- **Shaarav Dhingra:** Getting real-time search and multi-criteria filtering working seamlessly between frontend and backend; solved by structuring search queries cleanly and verifying them with automated tests.
+
+#### Sprint 2 Team Contributions
+- **Ahmet Yusuf Yildirim:** Developed the resume PDF-to-JSON parsing pipeline, backend data persistence, and frontend interactive editing interface. Integrated the Gemini API for contextual CV evaluation and implemented a local fallback model for API fault tolerance.
+- **Andy Su:** Designed, tested, and debugged in-app direct messaging, including shared conversation histories accessible by both parties and per-message timestamps.
+- **Le Viet Cuong:** Implemented profile management, configured the navbar profile navigation, and built the PDF resume upload, review, and delete workflows tied to the job seeker's personal information.
+- **Darwinsh Saint-Jean:** Implemented Saved Jobs along with the "Saved Jobs" tab, including the saved jobs data model, save/unsave/list API endpoints, and bookmark button. Also began work on automated application deadline alerts (completed in Sprint 3).
+- **Nassim Saidi:** Built the job postings and company management features end-to-end — backend `Company` and `JobPosting` models, controllers, and routes with recruiter-only access for creating, editing, publishing, and deleting postings and creating, joining, and editing companies (including logo uploads); React pages and forms for browsing and managing companies and jobs; and automated tests for both features.
+- **Shaarav Dhingra:** Implemented job search and multi-criteria filtering, building frontend search/filter components, backend filtering by title, company, location, and work mode, and automated tests for search criteria. Also began work on application submission and tracking (completed in Sprint 3).
 
 ### Sprint 3 — AI Interview Experience, Application Pipelines & UI Standardization *(Nov 2 – Nov 16, 2026)*
 
