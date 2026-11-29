@@ -53,13 +53,37 @@ CareerConnect was developed over three iterative Agile sprints for **SOEN 341 �
 - Configured GitHub Actions CI pipeline (`.github/workflows/ci.yml`).
 - Delivered the first two GenAI modules: **AI Resume Feedback** and **AI Job Compatibility & Skill-Gap Analyzer** (with local fallback).
 
-### Sprint 3 — Full Recruitment Pipeline, Analytics & Advanced GenAI *(Oct 29 – Nov 29, 2026)*
-- Delivered end-to-end Application submission & status pipeline tracking (**US-05**) plus Application History & Analytics charts (`/application-analytics`).
-- Implemented Company banner cropping, Job Posting deadlines, and the In-App Notification & Deadline Reminder system (seeker and recruiter alerts).
-- Built the **Automated Mock Interview Engine** (3 technical + 2 behavioral STAR questions, custom/AI question additions) and **100-Point AI Rubric Evaluation** with saved critiques (**US-12**).
-- Implemented Recruiter Notification Templates & Job Closure workflow (**US-20**).
-- Delivered the **AI Cover Letter Generator** (rate-limited, with application attachment) and the **Recruiter Applicant Review Panel** with internal team notes.
-- Standardized styling across all pages under a unified responsive Global CSS Design System (**US-25**).
+### Sprint 3 — AI Interview Experience, Application Pipelines & UI Standardization *(Nov 2 – Nov 16, 2026)*
+
+#### Sprint Objectives
+- Deliver an AI-Powered Interview Experience
+- Streamline Application & Notification Pipelines
+- Standardize UI & Navigation
+
+#### Features & Functionality Implemented
+- **AI-Powered Job Interviews:** Context-aware, job-specific mock interview generation, AI evaluation and feedback on candidate answers, and on-demand generation of additional practice questions.
+- **Company Banner Management:** Banner cropping, resizing, and uploading for company profiles.
+- **Recruiter & Application Tracking Pipeline:** 1-click job applications linked to candidate resumes, live seeker status tracking, recruiter status management, and applicant query filtering.
+- **User & Company Profile Management:** Personal profile management for job seekers and recruiters, PDF resume upload/review/delete workflows, and reorganized company profile views and editing layouts.
+- **Automated Deadline Notification System & Analytics:** Scheduled 48-hour job expiration reminders (`GET /api/notifications`), top navbar notification dropdown with unread badge, Application Analytics Engine (`GET /api/applications/stats`), status distribution charts, and Application History with date-range filtering.
+- **Navigation Bar & UI Enhancements:** Customized navigation bar organizing platform tools cleanly alongside standardized responsive CSS styling.
+
+#### Team Innovation & Technical Challenges
+- **Key Innovation:** Context-aware, job-specific interview question generation paired with AI feedback on candidate answers and the ability to generate new questions for further practice.
+- **Challenges Addressed:**
+  - **Ahmet Yusuf Yildirim:** Setting up the backend and information extraction pipeline feeding job context to the AI model for structured question generation.
+  - **Darwinsh Saint-Jean:** Making deadline alerts reliable — computing each posting's expiration date from its creation date and dispatching reminders exactly 48 hours beforehand without sending duplicate notifications across scheduled job runs.
+  - **Shaarav Dhingra:** Enforcing backend application uniqueness to prevent duplicate submissions per user per job posting, and resolving merge conflicts across shared models and server routes.
+  - **Le Viet Cuong:** Standardizing CSS styling across the project while managing profile and resume workflows.
+  - **Andy Su:** Integrating new mock interview modules cleanly with pre-existing code, including editing, debugging, and testing shared components such as `mockInterviewEvaluationPromptBuilder`.
+
+#### Sprint 3 Team Contributions
+- **Ahmet Yusuf Yildirim:** Built the prompt pipeline that reads a job posting description and generates 5 structured questions (3 technical/role-specific and 2 behavioral), created the `mock_interviews` table to persist user sessions and responses, and built a step-by-step prompt card interface so users can progress through questions one by one.
+- **Darwinsh Saint-Jean:** Built the Deadline Notification Pipeline, including the backend scheduled worker checking upcoming job deadlines, `GET /api/notifications`, and the top navigation bar dropdown with an unread badge delivering 48-hour expiration alerts. Also implemented the Application Analytics Engine (`GET /api/applications/stats`), status distribution charting component, and Application History dashboard page with date-range filtering.
+- **Le Viet Cuong:** Customized the navigation bar to organize platform functions under the tools menu, completed the three core PDF resume workflows (upload, review, and delete), and implemented personal information management for job seekers and recruiters.
+- **Nassim Saidi:** Expanded the recruiter/company profile by implementing company banner uploading, resizing, and cropping, rearranging elements on both the company profile view and edit pages, and fixing edge-case bugs in image uploading and cropping.
+- **Shaarav Dhingra:** Implemented the end-to-end job application submission and tracking pipeline: 1-click apply linking the candidate's profile resume, live application tracking on the seeker dashboard, recruiter status edit dropdowns, an applicant query-filtering endpoint for recruiters, and test cases covering authentication and status checks.
+- **Andy Su:** Implemented AI-powered mock interview sessions for job postings in which AI evaluates candidate responses and provides structured feedback.
 
 ---
 
