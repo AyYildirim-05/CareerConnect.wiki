@@ -7,6 +7,7 @@
 - **[API Reference](API-Reference)**
 - **[Testing & CI/CD](Testing-and-CI-CD)**
 - **[Agile Process & Sprints](Agile-Process-and-Sprints)**
+- **[Contributors](Contributors)**
 
 ---
 
