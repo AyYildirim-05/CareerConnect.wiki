@@ -11,8 +11,8 @@ Welcome to the official documentation wiki for **CareerConnect**, a full-stack J
 
 **CareerConnect** centralizes the end-to-end hiring lifecycle into a single web platform:
 
-- **For Job Seekers:** Build a career profile, upload and preview PDF resumes, automatically parse resumes into editable structured JSON profiles, search and filter jobs, bookmark roles with automatic deadline alerts, submit applications with tailored cover letters, track recruitment funnels (`Applied` → `Interview` → `Offered` → `Rejected`) with analytics charts, message recruiters directly, and leverage a full **Generative AI suite** (resume critiques, job compatibility & skill-gap analysis, AI cover letter generation, and automated mock interviews with 100-point rubric evaluations).
-- **For Recruiters:** Create or join branded company pages (with custom cropped logos and banners), publish and manage job postings with application deadlines, review candidates alongside resumes, cover letters, and internal team notes, update statuses with customizable notification templates, close postings cleanly, and message applicants directly.
+- **For Job Seekers:** Build a career profile, upload and preview PDF resumes, automatically parse resumes into editable structured JSON profiles, search and filter jobs, bookmark roles with automatic deadline alerts, submit or withdraw applications with tailored cover letters and instant notifications, track recruitment funnels (`Applied` → `Under Review` → `Interview` → `Offered` → `Rejected`) with analytics charts, post anonymous company interview reviews (US-19), message recruiters directly, and leverage a full **Generative AI suite** (resume critiques, job compatibility & `100% → 0%` recommendations, AI cover letter generation, and automated mock interviews with 100-point rubric evaluations).
+- **For Recruiters:** Manage personal recruiter profiles (US-35), create or join branded company pages (with custom cropped logos and banners), publish and manage job postings with application deadlines, filter and review candidates (by status, date, keyword, and skills) alongside resumes, cover letters, and internal team notes, update statuses with customizable notification templates, close postings cleanly, and message applicants directly.
 
 ---
 
@@ -24,10 +24,10 @@ Welcome to the official documentation wiki for **CareerConnect**, a full-stack J
 | **[Setup & Demo Guide](Setup-and-Demo-Guide)** | Prerequisites, installation, `.env` variables, local startup, and pre-seeded demo credentials |
 | **[Features & User Guide](Features-and-User-Guide)** | Detailed walkthrough of Job Seeker, Recruiter, Messaging, Notification, and GenAI workflows |
 | **[API Reference](API-Reference)** | Complete Express REST API endpoints, authentication/role rules, and route groupings |
-| **[Testing](Testing)** | Full testing strategy and inventory of all **22 Backend (211 tests)** and **17 Frontend Jest (40 tests)** automated test suites |
+| **[Testing](Testing)** | Full testing strategy and inventory of all **23 Backend (242 tests)** and **17 Frontend Jest (40 tests)** automated test suites |
 | **[Testing & CI/CD](Testing-and-CI-CD)** | GitHub Actions CI/CD pipeline (Lint & Format, Backend Tests with Coverage, Frontend Tests & Build) and static analysis enforcement |
-| **[Agile Process & Sprints](Agile-Process-and-Sprints)** | Branching strategy, DoR/DoD, Sprint 1–3 delivery summary, weekly meeting minutes, and AI usage governance |
-| **[Contributors](Contributors)** | Full team roster, individual feature breakdowns, and system ownership across Sprints 1–3 |
+| **[Agile Process & Sprints](Agile-Process-and-Sprints)** | Branching strategy, DoR/DoD, Sprint 1–4 delivery summary, weekly meeting minutes, and AI usage governance |
+| **[Contributors](Contributors)** | Full team roster, individual feature breakdowns, and system ownership across Sprints 1–4 |
 
 ---
 

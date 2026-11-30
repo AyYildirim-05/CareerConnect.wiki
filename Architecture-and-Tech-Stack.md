@@ -40,7 +40,7 @@ flowchart LR
 | **Auth & Security** | `jsonwebtoken` (JWT), `bcryptjs`, custom rate limiter (`rateLimitMiddleware.js`), input sanitizer (`sanitize.js`) | Role-Based Access Control separating `Job Seeker` and `Recruiter` routes; burst & hourly rate limiting on cover letter generation |
 | **Document & Media** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume parsing/storage and client-side logo/banner cropping |
 | **Generative AI** | Google Gemini API (`gemini-flash-lite-latest`, `gemini-3.6-flash`, configurable fallback) | Resume critique, job compatibility & skill-gap analysis, 3-paragraph cover letters, and mock interview generation & evaluation |
-| **Testing & CI** | Node.js built-in test runner (`node --test`), GitHub Actions | 16 backend unit/integration test suites + automated CI build checks |
+| **Testing & CI** | Node.js built-in test runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 23 backend unit/integration test suites (242 tests) + 17 frontend Jest suites (40 tests) + automated CI lint, coverage, and build checks |
 
 ---
 
@@ -59,12 +59,13 @@ Database initialization is handled in `Backend/config/db.js`, supporting three m
 | `jobSeekerModel.js` | Job seeker profile details, skills, PDF resume metadata, and parsed JSON resume data |
 | `recruiterModel.js` | Recruiter profile details and company affiliation |
 | `companyModel.js` | Company profile, owner/member recruiter IDs, logo, and banner metadata |
+| `companyReviewModel.js` | Anonymous company interview reviews (`US-19`) and reviewer eligibility checks |
 | `jobPostingModel.js` | Job title, description, requirements, location, job type, work mode, status (`draft`/`published`/`closed`), and deadlines |
 | `savedJobModel.js` | Composite-keyed bookmarked jobs per user (`userId_jobId`) |
 | `applicationModel.js` | Job applications with resume URL, cover letter + source, status pipeline, timestamps, and archived job snapshots |
 | `applicationNoteModel.js` | Internal recruiter notes attached to specific applications |
 | `conversationModel.js` & `messageModel.js` | Direct messaging threads and messages between Job Seekers and Recruiters |
-| `notificationModel.js` | In-app notifications (status updates, new applicants, expiring saved-job deadlines) |
+| `notificationModel.js` | In-app notifications (application submissions, withdrawals, status updates, expiring saved-job deadlines) |
 | `mockInterviewModel.js` | Mock interview sessions, question sets, candidate transcripts, AI evaluation scorecards, and saved critiques |
 
 ---
@@ -86,6 +87,6 @@ All GenAI features live in `Backend/services/` and follow a resilient design pat
 
 - **`App.js`**: Declares all client routes wrapped in `AuthProvider` and `ProtectedRoute` (supporting `allowedRoles` and `allowWithoutCompany` checks).
 - **`context/AuthContext.js`**: Persists JWT session state and exposes login/logout/user context.
-- **`pages/`**: Top-level page views (`Profile.js`, `ResumeManagement.js`, `ApplicationAnalytics.js`).
-- **`components/`**: Modular feature components covering Dashboards, Job Listings/Filters/Cards, Company Pages & Image Cropper, Application Tracker/Charts & Recruiter Applicant Review Panel, Saved Jobs, Messages, Notifications, Resume Upload/Editor/Feedback, Job Match & Skill-Gap Panel, Cover Letter Generator, and Mock Interview Modal/Scorecard/Saved Critiques.
-- **`services/`**: Dedicated HTTP client wrappers (`apiRequest.js`, `authService.js`, `jobService.js`, `applicationService.js`, `companyService.js`, `profileService.js`, `resumeService.js`, `jobMatchService.js`, `mockInterviewService.js`, `aiService.js`, `messageService.js`, `notificationService.js`).
+- **`pages/`**: Top-level page views (`Profile.js`, `ResumeManagement.js`, `ApplicationAnalytics.js`, `ApplicationTracking.js`).
+- **`components/`**: Modular feature components covering Dashboards, Job Listings/Filters/Cards, Company Pages, Interview Review Hub (`InterviewReviewHub.js`), Image Cropper, Application Tracker/Charts & Recruiter Applicant Review Panel, Saved Jobs, Messages, Notifications, Resume Upload/Editor/Feedback, Job Match & Skill-Gap Panel, Cover Letter Generator, and Mock Interview Modal/Scorecard/Saved Critiques.
+- **`services/`**: Dedicated HTTP client wrappers (`apiRequest.js`, `authService.js`, `jobService.js`, `applicationService.js`, `companyService.js`, `companyReviewService.js`, `profileService.js`, `resumeService.js`, `jobMatchService.js`, `mockInterviewService.js`, `aiService.js`, `messageService.js`, `notificationService.js`).

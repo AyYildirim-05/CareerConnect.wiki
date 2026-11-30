@@ -70,10 +70,12 @@ Protected endpoints require an `Authorization: Bearer <JWT_TOKEN>` header. Role 
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/jobs` | Authenticated | List and filter published job postings (supports query filters) |
+| `GET` | `/api/jobs` | Authenticated | List and filter published job postings (supports keyword, location, category/department, type, workMode filters) |
+| `GET` | `/api/jobs/recommendations` | Job Seeker | Rank published jobs from `100%` down to `0%` compatibility (`US-36`) |
 | `GET` | `/api/jobs/mine` | Recruiter | List all postings owned by the recruiter/company (including drafts) |
 | `GET` | `/api/jobs/saved` | Authenticated | List authenticated user's bookmarked jobs |
 | `GET` | `/api/jobs/:id` | Authenticated | Fetch full details of a single job posting |
+| `GET` | `/api/jobs/:id/applicants` | Recruiter | Filter and sort applicants for posting `:id` (`status`, `startDate`, `endDate`, `skill`, `experience`, `location`, `keyword`, `sortBy`, `order`) |
 | `GET` / `POST` | `/api/jobs/:id/match` | Authenticated | Run AI Compatibility & Skill-Gap analysis for the user against job `:id` |
 | `POST` | `/api/jobs/:id/save` | Authenticated | Bookmark a published job posting |
 | `DELETE` | `/api/jobs/:id/save` | Authenticated | Remove a job from saved bookmarks |
@@ -92,13 +94,27 @@ Protected endpoints require an `Authorization: Bearer <JWT_TOKEN>` header. Role 
 | `GET` | `/api/applications/mine` | Job Seeker | List all applications submitted by the job seeker |
 | `GET` | `/api/applications/stats` | Job Seeker | Retrieve application counts and funnel analytics stats |
 | `GET` | `/api/applications/:id/job-details` | Job Seeker | View archived job details associated with an application |
+| `DELETE` | `/api/applications/job/:jobId` | Job Seeker | Withdraw/cancel application by job ID and send withdrawal notifications (`US-32`) |
+| `DELETE` | `/api/applications/:id` | Job Seeker | Withdraw/cancel application by application ID and send withdrawal notifications (`US-32`) |
 | `GET` | `/api/applications/job/:jobId` | Recruiter | List all applicants for a job posting |
 | `GET` | `/api/applications/:id/applicant` | Recruiter | View applicant details, resume, and cover letter |
 | `GET` | `/api/applications/:id/notes` | Recruiter | List internal company notes on an application |
 | `POST` | `/api/applications/:id/notes` | Recruiter | Add an internal review note to an application |
 | `GET` | `/api/applications/notification-templates` | Recruiter | Fetch customizable notification message templates |
-| `PATCH` | `/api/applications/:id/status` | Recruiter | Update application status (`Applied`/`Interview`/`Offered`/`Rejected`) and notify candidate |
+| `PATCH` | `/api/applications/:id/status` | Recruiter | Update application status (`Applied`/`Under Review`/`Interview`/`Offered`/`Rejected`) and notify candidate |
 | `POST` | `/api/applications/job/:jobId/close` | Recruiter | Close a published job posting and notify remaining candidates |
+
+---
+
+## Anonymous Interview Reviews (`/api/company-reviews`, US-19)
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/company-reviews/company/:companyId` | Public | List anonymous interview reviews for a company |
+| `GET` | `/api/company-reviews/eligibility/:companyId` | Job Seeker | Check whether the current job seeker is eligible to review the company |
+| `POST` | `/api/company-reviews` | Job Seeker | Submit a new anonymous interview review |
+| `PUT` | `/api/company-reviews/:id` | Job Seeker | Update an existing review owned by the user |
+| `DELETE` | `/api/company-reviews/:id` | Job Seeker | Delete an existing review owned by the user |
 
 ---
 
@@ -110,6 +126,8 @@ Protected endpoints require an `Authorization: Bearer <JWT_TOKEN>` header. Role 
 | `POST` | `/api/conversations` | Authenticated | Start or retrieve a conversation with another user |
 | `GET` | `/api/conversations/:id/messages` | Authenticated | Fetch message history for a conversation |
 | `POST` | `/api/conversations/:id/messages` | Authenticated | Send a message in a conversation |
+| `DELETE` | `/api/conversations/:id` | Authenticated | Soft-delete a conversation for the user (auto-purges once all participants delete, `US-31`) |
+| `DELETE` | `/api/conversations` | Authenticated | Clear all conversations for the user (`US-31`) |
 
 ---
 

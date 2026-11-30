@@ -114,6 +114,22 @@ CareerConnect was developed over three iterative Agile sprints for **SOEN 341 �
 
 ---
 
+### Sprint 4 — Quality Assurance, Maintenance & Finalization *(Nov 17 – Nov 30, 2026)*
+
+#### Sprint Objectives
+- Enforce automated static analysis, formatting, and expanded unit test coverage in CI
+- Finalize end-to-end seeker & recruiter lifecycle workflows (withdrawal notifications, 5-stage triage, conversation purge, recruiter profiles, ranked AI recommendations, and anonymous interview reviews)
+- Complete Sprint 4 quality, validation, and contribution documentation
+
+#### Features & Functionality Implemented
+- **Code Quality & CI Enforcement (`US-30`, `US-27`):** Full-repository ESLint (`--max-warnings=0`) and Prettier checks in `.github/workflows/ci.yml`, backend test coverage reporting, guarded database seeding (`Backend/scripts/seed.js`), and expanded test coverage (**23 backend suites / 242 tests + 17 frontend Jest suites / 40 tests**).
+- **Application Lifecycle, Withdrawal & Notifications (`US-32`, `US-33`):** Added `"Under Review"` 5-stage status tracking, transactional application withdrawal (`DELETE /api/applications/:id` and `/job/:jobId`) with recruiter/seeker withdrawal notifications (`application_withdrawn`, `application_withdrawn_confirmation`), confirmation toasts (`ApplyButton.js`, `ApplicationTracker.js`), instant Navbar bell refresh, and `0–3 day` deduplicated saved-job deadline reminders.
+- **Recruiter Triage, Profiles & Messaging (`US-15`, `US-31`, `US-34`, `US-35`):** Wired recruiter applicant status/date/keyword/skill-tag filters (`SkillTagFilter.js`), recruiter personal profile editing on `/profile`, and per-user conversation deletion with mutual Firestore purge.
+- **AI Recommendations & Anonymous Interview Reviews (`US-36`, `US-19`):** Ranked job recommendations from `100% → 0%` on `/jobs` and Dashboard Top 3 (`GET /api/jobs/recommendations`), category/department search filtering, and anonymous company interview reviews (`/api/company-reviews`, `InterviewReviewHub.js`).
+- **Quality & Validation Reports:** Published [`Documentation/AI_Feature_Validation.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/AI_Feature_Validation.md), [`Documentation/Static_Analysis_Report.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/Static_Analysis_Report.md), and [`Documentation/Contribution_Log.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/Contribution_Log.md).
+
+---
+
 ## Meeting Minutes Summary
 
 Full weekly meeting notes are maintained in [`Documentation/Meeting Notes.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/Meeting%20Notes.md):

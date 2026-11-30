@@ -23,14 +23,17 @@ CareerConnect organizes its functionality around two primary user roles — **Jo
 - Candidates can manually refine every extracted field inside `ResumeProfileEditor.js`, save changes directly to Firestore, upload an existing JSON resume, or download their structured profile as a `.json` file.
 
 ### Job Search, Filtering & Saved Jobs (US-04)
-- **Job Listings (`/jobs`)**: Debounced search (`useDebounce`) with multi-criteria filters (keyword, location, work mode, employment type, company).
+- **Job Listings (`/jobs`)**: Debounced search (`useDebounce`) with multi-criteria filters (keyword, location, category/department, work mode, employment type, company) plus `Best Match (100% → 0%)` / `Newest First` sorting (`US-36`).
 - **Saved Jobs (`/saved-jobs`)**: Bookmark or unbookmark postings from any job card (`BookmarkButton.js`).
-- **Automated Deadline Alerts**: `Backend/services/deadlineService` runs on startup and every 24 hours to check approaching deadlines on saved jobs and notify seekers before postings expire.
+- **Automated Deadline Alerts**: `Backend/services/deadlineService.js` runs on startup and every 24 hours to check upcoming `0–3 day` deadlines on saved jobs with reminder deduplication and notifies seekers before postings expire.
 
-### Application Submission, Tracking & Analytics (US-05)
-- **Apply with Cover Letter (`ApplyButton.js`)**: Submit applications using a stored resume and an optional manual or AI-generated cover letter. Duplicate applications per `(userId, jobId)` are prevented.
-- **Application Tracker (`ApplicationTracker.js`)**: Monitor application statuses across the funnel (`Applied` → `Interview` → `Offered` → `Rejected`), including access to archived job snapshots if a posting is later closed or edited.
+### Application Submission, Withdrawal, Tracking & Analytics (US-05, US-32, US-33)
+- **Apply & Withdraw (`ApplyButton.js`)**: Submit applications using a stored resume and an optional manual or AI-generated cover letter (with an immediate confirmation toast). Duplicate applications per `(userId, jobId)` are prevented. Once applied, candidates can click **Remove** to withdraw atomically with a confirmation dialog, toast feedback, and in-app notifications.
+- **Application Tracker (`/application-tracking`, `ApplicationTracker.js`)**: Monitor application statuses across the 5-stage funnel (`Applied` → `Under Review` → `Interview` → `Offered` → `Rejected`), cancel active applications with confirmation and toast feedback, and inspect archived job snapshots if a posting is later closed or edited.
 - **Application Analytics (`/application-analytics`)**: Visualizes application volume, conversion rates, and status breakdowns via `ApplicationCharts.js`.
+
+### Anonymous Interview Review Hub (US-19)
+- **Company Interview Reviews (`/companies/:id`, `InterviewReviewHub.js`)**: Job seekers who are eligible for a company can submit, edit, and delete anonymous interview reviews (difficulty, outcome, rating, and feedback) visible on public company pages.
 
 ---
 
@@ -45,17 +48,18 @@ CareerConnect organizes its functionality around two primary user roles — **Jo
 - Create draft or published postings (`JobPostingForm.js`), edit existing postings, set **application deadlines**, publish drafts, close active roles, or delete postings.
 - Updating a company's name automatically propagates the updated name across its job postings.
 
-### Applicant Review Panel, Notes & Notification Templates (US-20)
-- **Applicant Review (`ApplicantReviewPanel.js`)**: Inspect each candidate's profile, resume, and submitted cover letter (including whether it was manually written or AI-assisted).
+### Applicant Review Panel, Triage & Notification Templates (US-14, US-15, US-20, US-34)
+- **Recruiter Profile (`/profile`, US-35)**: Recruiters can view and edit their personal professional details alongside their company profile.
+- **Applicant Review (`ApplicantReviewPanel.js`)**: Inspect each candidate's profile, resume, and submitted cover letter (including whether it was manually written or AI-assisted), and filter applicants by status (`Applied`, `Under Review`, `Interview`, `Offered`, `Rejected`), date range, keyword, and technical skill tags (`SkillTagFilter.js`).
 - **Internal Team Notes**: Recruiters belonging to the same company can add and read private notes on any applicant for their company's postings.
-- **Status Pipeline & Templates (`NotificationTemplateModal.js`)**: Transition candidates between `Applied`, `Interview`, `Offered`, and `Rejected` (or close a job posting to notify remaining candidates) with customizable message templates and placeholder substitution.
+- **Status Pipeline & Templates (`NotificationTemplateModal.js`)**: Transition candidates across `Applied`, `Under Review`, `Interview`, `Offered`, and `Rejected` (or close a job posting to notify remaining candidates) with customizable message templates and placeholder substitution.
 
 ---
 
 ## 4. Communication & Notifications
 
-- **In-App Direct Messaging (`/messages`, US-07)**: Start conversations and exchange messages directly between Job Seekers and Recruiters via `Messages.js`.
-- **In-App Notification Center**: Accessible from `Navbar.js`, surfacing alerts for new job applications (for recruiters), application status changes (for seekers), and upcoming job deadlines, with individual read toggles, **Mark All Read**, and **Clear All** actions.
+- **In-App Direct Messaging (`/messages`, US-07, US-31)**: Start conversations and exchange messages directly between Job Seekers and Recruiters via `Messages.js`, with per-user soft delete, clear history, and automatic mutual Firestore batch purge once all participants delete a conversation.
+- **In-App Notification Center**: Accessible from `Navbar.js` (refreshing on a 30s interval and immediately after application submit/withdraw actions via `cc-notifications-refresh`), surfacing alerts for new job applications (`application_submitted`), application withdrawals (recruiter `application_withdrawn` and seeker `application_withdrawn_confirmation`), application status changes, and upcoming `0–3 day` saved-job deadlines, with individual read toggles, **Mark All Read**, and **Clear All** actions.
 
 ---
 
