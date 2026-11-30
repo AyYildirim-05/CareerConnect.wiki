@@ -1,70 +1,64 @@
 # Testing & CI/CD
 
-CareerConnect uses Node.js's built-in test runner (`node --test`) for backend unit/integration testing and **GitHub Actions** to verify every push and pull request automatically.
+CareerConnect automates quality verification on every push and pull request through **GitHub Actions** (`.github/workflows/ci.yml`), running full-repository static analysis, **22 Backend test suites (211 tests)** with code coverage artifacts, **17 Frontend Jest test suites (40 tests)**, and React production builds.
+
+> For the complete suite-by-suite test inventory, testing isolation strategy, and AI validation tests, see the dedicated **[Testing](Testing)** wiki page.
 
 ---
 
-## Running Tests Locally
+## Quick Commands
 
 ```bash
-# Run all 16 backend test suites from repository root
+# Run ESLint across Backend & Frontend (--max-warnings=0)
+npm run lint
+
+# Run all 22 Backend test suites (211 tests)
 npm test
 
-# Or inside Backend/
-cd Backend
-npm test
+# Run Backend tests with code coverage report
+cd Backend && npm run test:coverage
+
+# Run all 17 Frontend Jest test suites (40 tests)
+CI=true npm run test:frontend
+
+# Verify warning-free Frontend production build
+cd Frontend && CI=true npm run build
 ```
-
-To run a single test file:
-```bash
-cd Backend
-node --test tests/application.test.js
-```
-
----
-
-## Backend Test Suite Inventory (`Backend/tests/`)
-
-| Test File | Coverage Area |
-|---|---|
-| `application.test.js` | Application composite keys, duplicate prevention, submission validation, pipeline status transitions, RBAC enforcement |
-| `applicationNotification.test.js` | Template placeholder rendering, status change notifications, job closure bulk rejection & candidate notifications |
-| `applicationReview.test.js` | Multi-recruiter company note access, cross-company authorization guards, note validation |
-| `company.test.js` | Company creation, duplicate name checks, multi-recruiter join, edits & job name propagation, logo/banner upload validation |
-| `coverLetter.test.js` | Input sanitization, prompt structure, 3-paragraph normalizer, fallback generator, rate limiter, model thinking config |
-| `coverLetterApply.test.js` | Submitting applications with manual/AI cover letters and default source handling |
-| `jobDeadline.test.js` | Job posting deadline validation, expiration behavior, and saved-job deadline checks |
-| `jobMatch.test.js` | AI job compatibility scoring, skill-gap extraction, and local deterministic fallback analyzer |
-| `jobPosting.test.js` | Recruiter job CRUD, publishing workflow, authorization, and validation |
-| `jobSearch.test.js` | Multi-criteria filtering (keyword, location, employment type, work mode, combined filters) |
-| `mockInterview.test.js` | Prompt construction (3 technical + 2 behavioral STAR), `mock_interviews` schema persistence, sequential transcript saving |
-| `mockInterviewEvaluation.test.js` | 100-point rubric prompt, score clamping, "Better Answer" suggestions, heuristic fallback evaluator, ownership & caching |
-| `resumeFeedback.test.js` | Profile-to-text formatting, input validation, sliding-window rate limiting, structured Strengths/Keywords/Revisions output |
-| `resumeParser.test.js` | PDF buffer extraction, section parsing across varied headings, international phone/link extraction, invalid input handling |
-| `resumeUpdate.test.js` | Firestore JSON resume updates/merges, JSON upload/download endpoints, auth validation |
-| `savedJobs.test.js` | Composite bookmark keys, duplicate prevention, listing published-only saved jobs, deletion & DB error handling |
 
 ---
 
 ## Continuous Integration Pipeline (`.github/workflows/ci.yml`)
 
-The CI workflow runs automatically on every `push` and `pull_request` targeting `main`, `dev`, or `develop` (with concurrency cancellation for outdated runs on the same ref).
+The CI workflow runs automatically on every `push` and `pull_request` targeting `main`, `dev`, or `develop`, as well as on manual triggers (`workflow_dispatch`), with concurrency cancellation enabled for superseded runs on the same ref.
 
 ```mermaid
 flowchart LR
-    Trigger["Push / PR to main, dev, develop"] --> Job1["Job 1: Backend Tests (Node 20.x)"]
-    Trigger --> Job2["Job 2: Frontend Build (Node 20.x)"]
+    Trigger["Push / PR / workflow_dispatch"] --> Job1["Job 1: Lint & Format (Node 20.x)"]
+    Trigger --> Job2["Job 2: Backend Tests (Node 20.x)"]
+    Trigger --> Job3["Job 3: Frontend Tests & Build (Node 20.x)"]
 
-    Job1 --> B1["npm ci (Backend/)"] --> B2["npm test (NODE_ENV=test)"]
-    Job2 --> F1["npm ci (Frontend/)"] --> F2["npm run build (CI=true)"]
+    Job1 --> L1["node --check (Backend)"] --> L2["ESLint --max-warnings=0"] --> L3["Prettier --check (Modified Files)"]
+    Job2 --> B1["npm ci (Backend/)"] --> B2["npm run test:coverage (211 tests)"] --> B3["Step Summary + Coverage Artifact"]
+    Job3 --> F1["npm ci (Frontend/)"] --> F2["CI=true npm test (40 tests)"] --> F3["CI=true npm run build"]
 ```
 
-### CI Checks
-1. **Backend Tests (`ubuntu-latest`, Node `20.x`)**:
-   - Restores npm cache from `Backend/package-lock.json`
-   - Runs `npm ci` inside `Backend/`
-   - Executes all 16 test suites via `npm test` with `NODE_ENV=test`
-2. **Frontend Build (`ubuntu-latest`, Node `20.x`)**:
-   - Restores npm cache from `Frontend/package-lock.json`
-   - Runs `npm ci` inside `Frontend/`
-   - Verifies a warning-free production bundle via `npm run build` with `CI=true`
+### CI Jobs & Quality Gates
+
+1. **Lint & Format (`ubuntu-latest`, Node `20.x`)**:
+   - Restores npm cache from `Backend/package-lock.json` and `Frontend/package-lock.json` and runs `npm ci` in both workspaces.
+   - Verifies syntax across all Backend `.js` files with `node --check`.
+   - Runs Backend ESLint (`Backend/.eslintrc.json`) and Frontend ESLint (`Frontend/.eslintrc.json`, `react-app`) with `--max-warnings=0`.
+   - Enforces Prettier `3.3.3` formatting (`.prettierrc`) on all modified `.js`, `.jsx`, `.css`, and `.json` files.
+2. **Backend Tests (`ubuntu-latest`, Node `20.x`)**:
+   - Executes all **22 test suites (211 tests)** via `npm run test:coverage` with `NODE_ENV=test` against the in-memory Firestore provider.
+   - Publishes the coverage summary directly to `$GITHUB_STEP_SUMMARY` and uploads `backend-test-coverage-report` as a downloadable build artifact.
+3. **Frontend Build & Tests (`ubuntu-latest`, Node `20.x`)**:
+   - Executes all **17 Jest test suites (40 tests)** with `CI=true npm test`.
+   - Verifies a clean, warning-free production bundle via `CI=true npm run build`.
+
+---
+
+## Related Quality Documentation
+- **[Testing](Testing)** — Complete inventory of all 39 Backend & Frontend test suites
+- **[Static Analysis & Maintenance Report](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/Static_Analysis_Report.md)** — ESLint/Prettier findings, resolutions, and linked commits
+- **[AI Feature Validation](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/AI_Feature_Validation.md)** — AI feature test strategies, fallback models, privacy, and edge cases

@@ -24,7 +24,8 @@ Welcome to the official documentation wiki for **CareerConnect**, a full-stack J
 | **[Setup & Demo Guide](Setup-and-Demo-Guide)** | Prerequisites, installation, `.env` variables, local startup, and pre-seeded demo credentials |
 | **[Features & User Guide](Features-and-User-Guide)** | Detailed walkthrough of Job Seeker, Recruiter, Messaging, Notification, and GenAI workflows |
 | **[API Reference](API-Reference)** | Complete Express REST API endpoints, authentication/role rules, and route groupings |
-| **[Testing & CI/CD](Testing-and-CI-CD)** | Breakdown of all 16 Node.js test suites and the GitHub Actions CI pipeline |
+| **[Testing](Testing)** | Full testing strategy and inventory of all **22 Backend (211 tests)** and **17 Frontend Jest (40 tests)** automated test suites |
+| **[Testing & CI/CD](Testing-and-CI-CD)** | GitHub Actions CI/CD pipeline (Lint & Format, Backend Tests with Coverage, Frontend Tests & Build) and static analysis enforcement |
 | **[Agile Process & Sprints](Agile-Process-and-Sprints)** | Branching strategy, DoR/DoD, Sprint 1–3 delivery summary, weekly meeting minutes, and AI usage governance |
 | **[Contributors](Contributors)** | Full team roster, individual feature breakdowns, and system ownership across Sprints 1–3 |
 
