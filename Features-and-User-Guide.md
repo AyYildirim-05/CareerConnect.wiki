@@ -65,22 +65,26 @@ CareerConnect organizes its functionality around two primary user roles — **Jo
 
 ## 5. Generative AI Suite
 
+All four GenAI features use the Google Gemini API as their primary model and pair it with automatic fallback models (**6 fallback mechanisms total**: 5 deterministic local heuristic/template fallbacks + 1 secondary LLM failover) so every AI workflow continues working offline or during API outages/rate limits. See [`Documentation/AI_Feature_Validation.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/AI_Feature_Validation.md) for complete prompt, fallback, privacy, and validation details.
+
 ### AI Resume Feedback & Critique (`ResumeFeedbackCard.js`)
 - Evaluates a candidate's PDF resume or stored JSON profile against a specified target role.
 - Returns structured **Strengths**, **Missing Keywords**, and **Actionable Revisions**.
+- Backed by a **role-aware local heuristic analyzer** (`provider: 'heuristic-analyzer'` in `resumeFeedbackService.js`) when Gemini is unavailable.
 
-### AI Job Compatibility & Skill-Gap Analyzer (`JobMatchWidget.js`, `SkillGapAnalysisPanel.js`)
-- Available on job listings to evaluate how well a candidate's resume matches a specific job posting.
+### AI Job Compatibility, Recommendations & Skill-Gap Analyzer (`JobMatchWidget.js`, `SkillGapAnalysisPanel.js`, US-36)
+- Evaluates how well a candidate's resume matches open job postings and ranks recommendations from **100% down to 0%** on `/jobs` and the Dashboard Top 3 (`GET /api/jobs/recommendations`).
 - Produces a visual compatibility progress badge (`CompatibilityProgressBadge.js`), matched skills, missing skills, and concrete recommendations.
-- Backed by `localCompatibilityAnalyzer.js` as a seamless fallback when Gemini API access is unavailable.
+- Backed by **`LocalCompatibilityAnalyzer`** (`provider: 'heuristic-analyzer'` in `localCompatibilityAnalyzer.js`, 70+ skills & 19 alias groups) as a seamless fallback when Gemini API access is unavailable.
 
-### AI Cover Letter Generator (`/cover-letter`, `CoverLetterGenerator.js`)
-- Generates a polished, tailored **3-paragraph cover letter** using the candidate's saved resume profile (or pasted resume text) and a target job posting/description.
+### AI Cover Letter Generator & Draft Enhancer (`/cover-letter`, `CoverLetterGenerator.js`)
+- Generates or enhances a polished, tailored **3-paragraph cover letter** using the candidate's saved resume profile (or pasted resume text) and a target job posting/description.
 - Protected by input sanitization (`sanitize.js`) and per-user rate limiting (burst + hourly limits).
-- Can be generated standalone or attached directly during job application submission.
+- Can be generated standalone, exported as TXT/PDF, or attached directly during job application submission.
+- Backed by a two-tier fallback: **secondary LLM failover** (`GEMINI_FALLBACK_MODEL`) on retries/timeouts and an **offline keyword template generator** (`fallbackLetter`, `source: 'template'` in `coverLetterService.js`) when no API key is configured.
 
 ### Automated Mock Interview Engine & 100-Point Evaluation (`MockInterviewModal.js`, `MockInterviewScorecard.js`, US-12)
-- **Question Generation**: Launches a job-specific interview with **5 structured questions** (3 technical/role-specific + 2 behavioral STAR questions) derived from the job description and requirements.
+- **Question Generation**: Launches a job-specific interview with **5 structured questions** (3 technical/role-specific + 2 behavioral STAR questions) derived from the job description and requirements, backed by a **heuristic question generator fallback** (`provider: 'heuristic-generator'` in `mockInterviewService.js`).
 - **Dynamic Question Additions**: Candidates can generate additional AI questions or insert their own custom practice questions mid-session.
 - **Transcript Persistence**: Sequential answers are saved to Firestore so candidates can resume sessions anytime.
-- **AI Rubric Evaluation & Saved Critiques**: Grades candidate transcripts on a **100-point scale** with letter grades, per-question rubric breakdowns, and suggested "Better Answers" for low-scoring responses. Candidates can save evaluations and revisit them anytime in `SavedCritiques.js`.
+- **AI Rubric Evaluation & Saved Critiques**: Grades candidate transcripts on a **100-point scale** with letter grades, per-question rubric breakdowns, and suggested "Better Answers" for low-scoring responses, backed by a **heuristic transcript evaluator fallback** (`provider: 'heuristic-evaluator'` in `mockInterviewEvaluationService.js`). Candidates can save evaluations and revisit them anytime in `SavedCritiques.js`.

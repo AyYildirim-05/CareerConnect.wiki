@@ -1,11 +1,11 @@
 # Testing Strategy & Automated Test Suites
 
-CareerConnect maintains a multi-layered automated testing architecture spanning **41 test suites and 285 automated tests** across both the Node.js/Express backend and the React 18 frontend, backed by static analysis, formatting verification, and continuous execution in GitHub Actions CI.
+CareerConnect maintains a multi-layered automated testing architecture spanning **43 test suites and 290 automated tests** across both the Node.js/Express backend and the React 18 frontend, backed by static analysis, formatting verification, and continuous execution in GitHub Actions CI.
 
 | Layer | Framework / Tool | Suites | Tests | Command | CI Enforcement |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **Backend Unit & Integration** | Node.js Test Runner (`node --test`) + In-Memory Mock Firestore | **23** | **243** | `npm test` / `cd Backend && npm run test:coverage` | Blocking + coverage artifact |
-| **Frontend Unit & Component** | Jest (`react-scripts test`) + React 18 `createRoot` & `act` | **18** | **42** | `CI=true npm run test:frontend` | Blocking (`CI=true`) |
+| **Backend Unit & Integration** | Node.js Test Runner (`node --test`) + In-Memory Mock Firestore | **23** | **245** | `npm test` / `cd Backend && npm run test:coverage` | Blocking + coverage artifact |
+| **Frontend Unit & Component** | Jest (`react-scripts test`) + React 18 `createRoot` & `act` | **20** | **45** | `CI=true npm run test:frontend` | Blocking (`CI=true`) |
 | **Static Analysis & Syntax** | ESLint (`--max-warnings=0`), `node --check`, Prettier `3.3.3` | Full Repo | — | `npm run lint` | Blocking (`--max-warnings=0`) |
 | **Acceptance Testing** | Codebase-linked GitHub Acceptance Tests (`US-01` – `US-36`) | All Stories | — | Verified per PR & Sprint Demo | Tracked on GitHub Issues |
 
@@ -14,22 +14,22 @@ CareerConnect maintains a multi-layered automated testing architecture spanning 
 ## 1. Testing Architecture & Isolation Principles
 
 1. **Zero-Dependency Local & CI Execution:** Backend tests run against the built-in **In-Memory Firestore Provider** (`DB_PROVIDER=mock`, `Backend/config/mockFirestore.js`), ensuring deterministic, isolated execution without requiring live Firebase credentials or mutating production data.
-2. **Deterministic AI Testing (No External API Flakiness):** Every Generative AI feature (Resume Feedback, Job Compatibility & Recommendations, Cover Letter Generator, Mock Interview Generation & 100-Point Evaluation) is tested against both mocked LLM responses and its built-in **local fallback analyzer/template**, verifying schema normalization, score clamping (`0–100`), rate limiting, prompt-injection sanitization, and outage failover.
+2. **Deterministic AI Testing (No External API Flakiness):** Every Generative AI feature (Resume Feedback, Job Compatibility & Recommendations, Cover Letter Generator, Mock Interview Generation & 100-Point Evaluation) is tested against both mocked LLM responses and its built-in **fallback models (6 mechanisms total: 5 deterministic local heuristic/template fallbacks + 1 configurable secondary LLM failover via `GEMINI_FALLBACK_MODEL`)**, verifying schema normalization, score clamping (`0–100`), rate limiting, prompt-injection sanitization, and outage failover.
 3. **Frontend Component Isolation:** React components and API services are tested with Jest, `react-dom/client` (`createRoot`), `act`, `MemoryRouter`, and mocked auth/API modules to validate rendering, form validation, RBAC guards, user interactions, confirmation modals, and sort/filter state transitions.
-4. **Static Analysis & Build Gates:** Every push and pull request must pass V8 syntax checks (`node --check`), Backend & Frontend ESLint (`--max-warnings=0`), Prettier formatting checks on modified files, all 285 automated tests, and a clean production React build (`CI=true npm run build`).
+4. **Static Analysis & Build Gates:** Every push and pull request must pass V8 syntax checks (`node --check`), Backend & Frontend ESLint (`--max-warnings=0`), Prettier formatting checks on modified files, all 290 automated tests, and a clean production React build (`CI=true npm run build`).
 
 ---
 
 ## 2. Running Tests Locally
 
 ```bash
-# Run all 23 Backend test suites (243 tests) from the repository root
+# Run all 23 Backend test suites (245 tests) from the repository root
 npm test
 
 # Run Backend tests with native code coverage report
 cd Backend && npm run test:coverage
 
-# Run all 18 Frontend Jest test suites (42 tests)
+# Run all 20 Frontend Jest test suites (45 tests)
 CI=true npm run test:frontend
 
 # Run ESLint across both Backend and Frontend (--max-warnings=0)
@@ -47,7 +47,7 @@ cd Frontend && CI=true npx react-scripts test --watchAll=false src/components/Jo
 
 ---
 
-## 3. Backend Test Suite Inventory (`Backend/tests/` — 23 Suites, 243 Tests)
+## 3. Backend Test Suite Inventory (`Backend/tests/` — 23 Suites, 245 Tests)
 
 | # | Test File | Feature / Story | What Is Verified |
 | :---: | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ cd Frontend && CI=true npx react-scripts test --watchAll=false src/components/Jo
 | 7 | [`jobDeadline.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/jobDeadline.test.js) | Job Deadlines | Future deadline validation, read-time expiration filtering, extending/clearing deadlines (`expiresAt` reset), saved-job deadline propagation |
 | 8 | [`jobSearch.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/jobSearch.test.js) | Job Search & Filtering (`US-04`) | Multi-criteria filtering across keyword, location, category/department, employment type (`jobType`), work mode (`workMode`), and combined queries |
 | 9 | [`savedJobs.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/savedJobs.test.js) | Saved Jobs | Composite bookmark keys, idempotent duplicate prevention, published-only saved listing, unsave & DB error handling |
-| 10 | [`application.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/application.test.js) | Application Lifecycle & Withdrawal (`US-05`, `US-32`, `US-33`) | Duplicate prevention, 5-stage lifecycle (`Applied`, `Under Review`, `Interview`, `Offered`, `Rejected`), submission & withdrawal notifications (`application_withdrawn`, `application_withdrawn_confirmation`), transactional withdrawal & note cleanup |
+| 10 | [`application.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/application.test.js) | Application Lifecycle, Stats & Withdrawal (`US-05`, `US-32`, `US-33`) | Duplicate prevention, 5-stage lifecycle (`Applied`, `Under Review`, `Interview`, `Offered`, `Rejected`), submission & withdrawal notifications, transactional withdrawal & note cleanup, application stats/monthly activity, and archived history fallback |
 | 11 | [`applicationNotification.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/applicationNotification.test.js) | Notification Templates & Job Closure (`US-20`) | Template rendering (`{{candidateName}}`, `{{jobTitle}}`, `{{companyName}}`), status change alerts, bulk job-closure notifications |
 | 12 | [`applicationReview.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/applicationReview.test.js) | Recruiter Review & Notes (`US-14`) | Same-company team note access, cross-company `403` isolation, empty/oversized note validation |
 | 13 | [`candidateTriage.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Backend/tests/candidateTriage.test.js) | Candidate Triage & Filtering (`US-15`, `US-34`) | Filtering applicants by status, date range (`startDate`/`endDate`), technical skills, experience, location, keyword, and sorting |
@@ -77,7 +77,7 @@ cd Frontend && CI=true npx react-scripts test --watchAll=false src/components/Jo
 
 ---
 
-## 4. Frontend Test Suite Inventory (`Frontend/src/` — 18 Suites, 42 Tests)
+## 4. Frontend Test Suite Inventory (`Frontend/src/` — 20 Suites, 45 Tests)
 
 | # | Test File | Feature Area | What Is Verified |
 | :---: | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ cd Frontend && CI=true npx react-scripts test --watchAll=false src/components/Jo
 | 2 | [`Login.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/Login.test.js) | Authentication | Email/password client validation, login submission & `/dashboard` navigation, server error alert rendering |
 | 3 | [`Profile.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/pages/Profile.test.js) | Seeker & Recruiter Profiles (`US-35`) | Role-adaptive fields for Job Seekers vs. Recruiters, profile updates, hiding resume panels for Recruiters |
 | 4 | [`Dashboard.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/Dashboard.test.js) | Role Dashboards | Recruiter tool cards rendered exclusively as interactive `<Link>` elements with no dead placeholder cards |
-| 5 | [`Navbar.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/Navbar.test.js) | Navigation & Notifications | Guest vs. authenticated links, unread notification badge count, mark-as-read, Clear All, and instant `cc-notifications-refresh` updates |
+| 5 | [`Navbar.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/Navbar.test.js) | Navigation & Notifications | Guest vs. authenticated links, unread notification badge count, mark-as-read, mark-all-read, Clear All, targeted recruiter alert navigation, and instant `cc-notifications-refresh` updates |
 | 6 | [`JobSearchFilter.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/JobSearchFilter.test.js) | Job Search (`US-04`) | Result counter, disabled/enabled Clear Filters button, active filter pills, reset callback |
 | 7 | [`JobListings.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/JobListings.test.js) | AI Job Recommendations (`US-36`) | `sortJobsForDisplay()` descending `100 → 0` ordering, Job Seeker ranked listing render, toggling between `Best Match (100% → 0%)` and `Newest First` |
 | 8 | [`BookmarkButton.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/BookmarkButton.test.js) | Saved Jobs | Save/unsave API calls, `aria-pressed` accessibility state, `onChange` callback |
@@ -99,6 +99,8 @@ cd Frontend && CI=true npx react-scripts test --watchAll=false src/components/Jo
 | 16 | [`applicationService.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/services/applicationService.test.js) | Application API Client | Query string encoding for recruiter applicant filters (`status`, `startDate`, `endDate`, `skill`, `keyword`, `sortBy`, `order`) |
 | 17 | [`jobMatchService.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/services/jobMatchService.test.js) | Job & Match API Client (`US-36`) | Query string encoding for `fetchRecommendedJobs()`, `fetchJobMatch()`, `analyzeCustomJobMatch()`, and `fetchPublishedJobs()` |
 | 18 | [`InterviewReviewHub.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/InterviewReviewHub.test.js) | Anonymous Interview Review Hub (`US-19`) | Public review summary & anonymous card rendering, Recruiter read-only view, eligible Job Seeker review submission & owned-review deletion |
+| 19 | [`CoverLetterGenerator.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/CoverLetterGenerator.test.js) | AI Cover Letter Generator | Generating a 3-paragraph cover letter from a saved resume profile, inline content-editable editing, and TXT & PDF export |
+| 20 | [`SavedJobs.test.js`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Frontend/src/components/SavedJobs.test.js) | Saved Jobs Dashboard | Listing saved job postings, unbookmarking via `unsaveJob`, and transitioning to the empty state |
 
 ---
 

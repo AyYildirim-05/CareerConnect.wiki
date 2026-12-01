@@ -39,8 +39,8 @@ flowchart LR
 | **Database** | Firebase Cloud Firestore (`firebase-admin`), In-Memory Mock Firestore (`mockFirestore.js`), optional PostgreSQL (`pg`) | Auto-falls back to pre-seeded In-Memory Mock Firestore when cloud credentials are absent |
 | **Auth & Security** | `jsonwebtoken` (JWT), `bcryptjs`, custom rate limiter (`rateLimitMiddleware.js`), input sanitizer (`sanitize.js`) | Role-Based Access Control separating `Job Seeker` and `Recruiter` routes; burst & hourly rate limiting on cover letter generation |
 | **Document & Media** | `multer`, `pdf-parse`, HTML5 Canvas (`ImageCropper.js`) | Multipart PDF resume parsing/storage and client-side logo/banner cropping |
-| **Generative AI** | Google Gemini API (`gemini-flash-lite-latest`, `gemini-3.6-flash`, configurable fallback) | Resume critique, job compatibility & skill-gap analysis, 3-paragraph cover letters, and mock interview generation & evaluation |
-| **Testing & CI** | Node.js built-in test runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 23 backend unit/integration test suites (242 tests) + 17 frontend Jest suites (40 tests) + automated CI lint, coverage, and build checks |
+| **Generative AI** | Google Gemini API (`gemini-flash-lite-latest`, `gemini-3.6-flash`) + 6 Fallback Mechanisms | Resume critique, job compatibility & skill-gap analysis, 3-paragraph cover letters, and mock interview generation & evaluation — each paired with deterministic local heuristic/template fallbacks plus secondary LLM failover (`GEMINI_FALLBACK_MODEL`) for cover letters |
+| **Testing & CI** | Node.js built-in test runner (`node --test`), Jest (`react-scripts test`), ESLint, Prettier, GitHub Actions | 23 backend unit/integration test suites (245 tests) + 20 frontend Jest suites (45 tests) + automated CI lint, coverage, and build checks |
 
 ---
 
@@ -75,10 +75,13 @@ Database initialization is handled in `Backend/config/db.js`, supporting three m
 All GenAI features live in `Backend/services/` and follow a resilient design pattern:
 - **Prompt Builders** (`matchPromptBuilder.js`, `coverLetterPrompt.js`, `mockInterviewPromptBuilder.js`, `mockInterviewEvaluationPromptBuilder.js`): Construct strictly structured prompts with sanitized inputs to prevent prompt injection.
 - **Response Normalization & Validation**: Enforce deterministic JSON schemas (e.g., 3 technical + 2 behavioral STAR questions, clamped 0–100 rubric scores, 3-paragraph cover letters).
-- **Graceful Degradation**:
-  - `compatibilityService.js` falls back to `localCompatibilityAnalyzer.js` when Gemini is unavailable.
-  - `coverLetterService.js` includes exponential backoff, configurable fallback models (`GEMINI_FALLBACK_MODEL`), and a deterministic fallback generator when no API key is set.
-  - `mockInterviewEvaluationService.js` includes a heuristic scoring fallback for offline/test environments.
+- **Graceful Degradation (6 Fallback Mechanisms across all 4 GenAI Features):**
+  - `resumeFeedbackService.js` falls back to a role-aware local heuristic analyzer (`provider: 'heuristic-analyzer'`) across 7 curated role keyword buckets when `GEMINI_API_KEY` is missing or the API fails.
+  - `compatibilityService.js` falls back to `localCompatibilityAnalyzer.js` (`provider: 'heuristic-analyzer'`, 70+ skills & 19 alias groups) when Gemini is unavailable or `mode=local` is requested.
+  - `coverLetterService.js` uses a two-tier fallback: exponential backoff + secondary LLM failover (`GEMINI_FALLBACK_MODEL`) on retries/timeouts, plus an offline keyword template generator (`fallbackLetter`, `source: 'template'`) when no API key is set.
+  - `mockInterviewService.js` falls back to a heuristic question generator (`provider: 'heuristic-generator'`) for both initial 5-question sessions and deduplicated additional questions.
+  - `mockInterviewEvaluationService.js` falls back to a heuristic transcript evaluator (`provider: 'heuristic-evaluator'`) scoring Clarity, Relevance, and Technical Depth / STAR coverage with `<60` model coaching answers.
+  - Full prompt, fallback, privacy, and edge-case validation details are documented in [`Documentation/AI_Feature_Validation.md`](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/AI_Feature_Validation.md).
 - **Rate Limiting**: `rateLimitMiddleware.js` enforces burst (`2 req / 10s`) and hourly (`10 req / hr`) per-user quotas on expensive GenAI calls.
 
 ---
