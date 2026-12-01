@@ -32,6 +32,7 @@
 ### Le Viet Cuong — *Frontend & Profile Lead*
 - **Job Seeker Profile & Resume Management:** Implemented the Job Seeker profile management experience (**US-02**) and integrated PDF resume upload, preview, replacement, and deletion workflows.
 - **Global Design System & Responsive UI:** Standardized visual styling, layout consistency, and responsive behavior across the Dashboard, Navbar, Job Cards, Company Pages, and core application views (**US-25**).
+- **Anonymous Interview Review Hub:** Implemented the full-stack Anonymous Interview Review Hub (**US-19**) with Job Seeker eligibility checks, anonymous public company reviews, difficulty/round analytics, review CRUD, and 29 backend unit tests.
 
 ### Nassim Saidi — *Backend & Recruiter Lead*
 - **Company Profiles & Branding:** Built company creation, multi-recruiter company joining with duplicate protection, and interactive logo and banner image upload/cropping with unit tests.
@@ -48,6 +49,7 @@
 ### Shaarav Dhingra — *Full-Stack Developer*
 - **Job Search & Filtering:** Implemented job search and multi-criteria filtering across keywords, location, work mode, job type, and company (**US-04**).
 - **Application Submission & Pipeline Tracking:** Built the end-to-end job application submission flow and candidate application status tracking pipeline (**US-05**).
+- **Candidate Triage & Database Seeding:** Built the recruiter candidate triage & skill-filtering engine (**US-15**) and the guarded database cleanup & seeding utility (**US-27**).
 
 ### Andy Su — *Full-Stack & AI / QA*
 - **In-App Direct Messaging:** Built the real-time direct messaging system between Job Seekers and Recruiters (**US-07**) and resolved integration/merge issues.

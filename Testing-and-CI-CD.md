@@ -1,6 +1,6 @@
 # Testing & CI/CD
 
-CareerConnect automates quality verification on every push and pull request through **GitHub Actions** (`.github/workflows/ci.yml`), running full-repository static analysis, **23 Backend test suites (242 tests)** with code coverage artifacts, **17 Frontend Jest test suites (40 tests)**, and React production builds.
+CareerConnect automates quality verification on every push and pull request through **GitHub Actions** (`.github/workflows/ci.yml`), running full-repository static analysis, **23 Backend test suites (243 tests)** with code coverage artifacts, **18 Frontend Jest test suites (42 tests)**, and React production builds.
 
 > For the complete suite-by-suite test inventory, testing isolation strategy, and AI validation tests, see the dedicated **[Testing](Testing)** wiki page.
 
@@ -12,13 +12,13 @@ CareerConnect automates quality verification on every push and pull request thro
 # Run ESLint across Backend & Frontend (--max-warnings=0)
 npm run lint
 
-# Run all 23 Backend test suites (242 tests)
+# Run all 23 Backend test suites (243 tests)
 npm test
 
 # Run Backend tests with code coverage report
 cd Backend && npm run test:coverage
 
-# Run all 17 Frontend Jest test suites (40 tests)
+# Run all 18 Frontend Jest test suites (42 tests)
 CI=true npm run test:frontend
 
 # Verify warning-free Frontend production build
@@ -38,8 +38,8 @@ flowchart LR
     Trigger --> Job3["Job 3: Frontend Tests & Build (Node 20.x)"]
 
     Job1 --> L1["node --check (Backend)"] --> L2["ESLint --max-warnings=0"] --> L3["Prettier --check (Modified Files)"]
-    Job2 --> B1["npm ci (Backend/)"] --> B2["npm run test:coverage (242 tests)"] --> B3["Step Summary + Coverage Artifact"]
-    Job3 --> F1["npm ci (Frontend/)"] --> F2["CI=true npm test (40 tests)"] --> F3["CI=true npm run build"]
+    Job2 --> B1["npm ci (Backend/)"] --> B2["npm run test:coverage (243 tests)"] --> B3["Step Summary + Coverage Artifact"]
+    Job3 --> F1["npm ci (Frontend/)"] --> F2["CI=true npm test (42 tests)"] --> F3["CI=true npm run build"]
 ```
 
 ### CI Jobs & Quality Gates
@@ -50,15 +50,15 @@ flowchart LR
    - Runs Backend ESLint (`Backend/.eslintrc.json`) and Frontend ESLint (`Frontend/.eslintrc.json`, `react-app`) with `--max-warnings=0`.
    - Enforces Prettier `3.3.3` formatting (`.prettierrc`) on all modified `.js`, `.jsx`, `.css`, and `.json` files.
 2. **Backend Tests (`ubuntu-latest`, Node `20.x`)**:
-   - Executes all **23 test suites (242 tests)** via `npm run test:coverage` with `NODE_ENV=test` against the in-memory Firestore provider.
+   - Executes all **23 test suites (243 tests)** via `npm run test:coverage` with `NODE_ENV=test` against the in-memory Firestore provider.
    - Publishes the coverage summary directly to `$GITHUB_STEP_SUMMARY` and uploads `backend-test-coverage-report` as a downloadable build artifact.
 3. **Frontend Build & Tests (`ubuntu-latest`, Node `20.x`)**:
-   - Executes all **17 Jest test suites (40 tests)** with `CI=true npm test`.
+   - Executes all **18 Jest test suites (42 tests)** with `CI=true npm test`.
    - Verifies a clean, warning-free production bundle via `CI=true npm run build`.
 
 ---
 
 ## Related Quality Documentation
-- **[Testing](Testing)** — Complete inventory of all 40 Backend & Frontend test suites
+- **[Testing](Testing)** — Complete inventory of all 41 Backend & Frontend test suites
 - **[Static Analysis & Maintenance Report](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/Static_Analysis_Report.md)** — ESLint/Prettier findings, resolutions, and linked commits
 - **[AI Feature Validation](https://github.com/AyYildirim-05/CareerConnect/blob/main/Documentation/AI_Feature_Validation.md)** — AI feature test strategies, fallback models, privacy, and edge cases

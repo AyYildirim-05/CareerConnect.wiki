@@ -24,7 +24,7 @@ Welcome to the official documentation wiki for **CareerConnect**, a full-stack J
 | **[Setup & Demo Guide](Setup-and-Demo-Guide)** | Prerequisites, installation, `.env` variables, local startup, and pre-seeded demo credentials |
 | **[Features & User Guide](Features-and-User-Guide)** | Detailed walkthrough of Job Seeker, Recruiter, Messaging, Notification, and GenAI workflows |
 | **[API Reference](API-Reference)** | Complete Express REST API endpoints, authentication/role rules, and route groupings |
-| **[Testing](Testing)** | Full testing strategy and inventory of all **23 Backend (242 tests)** and **17 Frontend Jest (40 tests)** automated test suites |
+| **[Testing](Testing)** | Full testing strategy and inventory of all **23 Backend (243 tests)** and **18 Frontend Jest (42 tests)** automated test suites |
 | **[Testing & CI/CD](Testing-and-CI-CD)** | GitHub Actions CI/CD pipeline (Lint & Format, Backend Tests with Coverage, Frontend Tests & Build) and static analysis enforcement |
 | **[Agile Process & Sprints](Agile-Process-and-Sprints)** | Branching strategy, DoR/DoD, Sprint 1–4 delivery summary, weekly meeting minutes, and AI usage governance |
 | **[Contributors](Contributors)** | Full team roster, individual feature breakdowns, and system ownership across Sprints 1–4 |
@@ -37,9 +37,9 @@ See the dedicated **[Contributors](Contributors)** page for detailed individual 
 
 | Member Name | Student ID | GitHub Handle | Primary Role | Key Contributions |
 |---|---|---|---|---|
-| **Ahmet Yusuf Yildirim** | `40340020` | `@AyYildirim-05` | Scrum Master / Full-Stack & AI | Repo & Agile setup, Auth (US-01), Firestore OOP models, PDF viewer & JSON resume parser (US-21), CI pipeline, AI resume feedback, AI job compatibility & skill-gap analyzer, Automated mock interview engine & grading UI, meeting minutes & AI logs |
-| **Le Viet Cuong** | `40151142` | `@cuonglv1108` | Frontend & Profile Lead | Job Seeker profile management (US-02), PDF resume upload/preview/delete, Global CSS design system & responsive UI consistency (US-25) |
-| **Nassim Saidi** | `40345885` | `@nassimsaidipro` | Backend & Recruiter Lead | Company profiles & multi-recruiter support, logo & banner upload/cropping, recruiter job postings CRUD & deadlines, cover letter attachment & recruiter applicant review panel with notes, backend unit tests |
+| **Ahmet Yusuf Yildirim** | `40340020` | `@AyYildirim-05` | Scrum Master / Full-Stack & AI | Repo & Agile setup, Auth (US-01), Firestore OOP models, PDF viewer & JSON resume parser (US-21), CI & ESLint (US-30), AI resume feedback, AI job compatibility & recommendations (US-36), Automated mock interview engine & grading UI, Conversation history (US-31), Application withdrawal & notifications (US-32), Under Review & applicant filter UI (US-33/34), Recruiter profile (US-35), unit tests & Sprint 4 quality docs |
+| **Le Viet Cuong** | `40151142` | `@cuonglv1108` | Frontend & Profile Lead | Job Seeker profile management (US-02), PDF resume upload/preview/delete, Global CSS design system & responsive UI consistency (US-25), Anonymous Interview Review Hub (US-19) |
+| **Nassim Saidi** | `40345885` | `@nassimsaidipro` | Backend & Recruiter Lead | Company profiles & multi-recruiter support, logo & banner upload/cropping, recruiter job postings CRUD & deadlines, cover letter attachment & recruiter applicant review panel with notes (US-14), backend unit tests |
 | **Darwinsh Saint-Jean** | `40341644` | `@Darivaci` | Full-Stack Developer | Job model, Saved Jobs & bookmarks, Notification & deadline reminder system, Application history & analytics charts, AI Cover Letter generator |
-| **Shaarav Dhingra** | `40297531` | `@shaaravd` | Full-Stack Developer | Job search & multi-criteria filtering (US-04), Application submission & status tracking pipeline (US-05) |
+| **Shaarav Dhingra** | `40297531` | `@shaaravd` | Full-Stack Developer | Job search & multi-criteria filtering (US-04), Application submission & status tracking pipeline (US-05), Candidate triage & filtering engine (US-15), Database cleanup & seeding utility (US-27) |
 | **Andy Su** | `40226463` | `@su_andy` | Full-Stack & AI / QA | In-app direct messaging (US-07), AI mock interview evaluation (US-12), Recruiter notification templates & job closure workflow (US-20), Agile governance & documentation |
